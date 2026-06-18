@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Junaid Khan Ultimate Full-Screen Broadcast Engine</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700;900&display=swap');
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 1920px;
+            height: 1080px;
+            background-color: transparent; 
+            overflow: hidden;
+            font-family: 'Rajdhani', sans-serif;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @keyframes liquidRGB {
+            0% { border-color: #00f2fe; box-shadow: 0 0 40px rgba(0, 242, 254, 0.9); }
+            50% { border-color: #ff0077; box-shadow: 0 0 60px rgba(255, 0, 119, 1); }
+            100% { border-color: #00f2fe; box-shadow: 0 0 40px rgba(0, 242, 254, 0.9); }
+        }
+
+        @keyframes alertFlash {
+            0% { background: #111; border-color: #ffcc00; }
+            50% { background: #7c2d12; border-color: #ff0055; box-shadow: 0 0 35px #ff0055; }
+            100% { background: #111; border-color: #ffcc00; }
+        }
+
+        .top-broadcast-cluster {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.95) 0%, rgba(0, 0, 0, 0.8) 100%);
+            border-bottom: 5px solid #ffaa00;
+        }
+
+        .main-score-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            height: 150px;
+        }
+
+        .team-panel {
+            background: linear-gradient(135deg, #3b1e04 0%, #0f172a 100%);
+            border-right: 6px solid #ff7700;
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            color: white;
+            height: 100%;
+            min-width: 600px;
+        }
+
+        .team-panel.chasing-team {
+            background: linear-gradient(135deg, #090d16 0%, #1e1b4b 100%);
+            border-right: none;
+            border-left: 6px solid #00f2fe;
+            justify-content: flex-end;
+            min-width: 600px;
+        }
+
+        .flag-frame {
+            width: 140px;
+            height: 100px;
+            border-radius: 12px;
+            background-size: cover;
+            background-position: center;
+            border: 4px solid white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+        }
+
+        .score-info-block {
+            margin: 0 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .team-title {
+            font-size: 28px;
+            color: #e2e8f0;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .mega-score-digits {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 80px;
+            color: #fff;
+            font-weight: 900;
+            line-height: 1;
+            margin-top: 5px;
+        }
+        .mega-score-digits span { color: #facc15; font-size: 45px; margin-left: 12px; }
+
+        .dynamic-alert-center {
+            border: 5px solid #ffcc00;
+            border-radius: 20px;
+            padding: 15px 60px;
+            text-align: center;
+            min-width: 450px;
+            animation: alertFlash 2s infinite ease-in-out;
+        }
+
+        .alert-main-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 45px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 900;
+        }
+
+        .live-stats-strip {
+            width: 100%;
+            background: #0f172a;
+            border-bottom: 4px solid #00f2fe;
+            border-top: 2px solid rgba(255,255,255,0.1);
+            padding: 12px 40px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #fff;
+            font-size: 32px;
+            font-weight: 900;
+        }
+
+        .stats-left-group { display: flex; gap: 60px; }
+        .stat-highlight { color: #00f2fe; font-weight: 900; font-family: 'Orbitron', sans-serif;}
+        .stat-highlight.yellow { color: #facc15; }
+
+        .over-balls-tracker {
+            width: 100%;
+            background: #1e293b;
+            padding: 10px 40px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 3px solid rgba(255,255,255,0.1);
+            font-size: 26px;
+            font-weight: 900;
+            color: #cbd5e1;
+        }
+
+        .meta-info-row {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            background: rgba(0,0,0,0.5);
+        }
+        .meta-card {
+            width: 50%;
+            padding: 12px 40px;
+            font-size: 28px;
+            font-weight: 900;
+            color: #fff;
+        }
+        .meta-card.last-wk { background: linear-gradient(90deg, #d97706, rgba(0,0,0,0)); border-left: 8px solid #f97316; }
+        .meta-card.next-bt { background: linear-gradient(270deg, #2563eb, rgba(0,0,0,0)); border-right: 8px solid #3b82f6; text-align: right; }
+
+        .main-middle-container {
+            display: flex;
+            justify-content: flex-end; 
+            align-items: center;
+            flex-grow: 1;
+            width: 100%;
+            padding-right: 40px;
+            box-sizing: border-box;
+        }
+
+        .facecam-wrapper {
+            width: 600px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .facecam-box {
+            width: 100%;
+            height: 337px;
+            background: rgba(0, 0, 0, 0.05); 
+            border: 6px solid #00f2fe;
+            border-radius: 24px;
+            animation: liquidRGB 3s infinite ease-in-out;
+            box-sizing: border-box;
+        }
+
+        .live-ticker-text {
+            width: 90%;
+            background: linear-gradient(90deg, #ff0055, #9d4edd);
+            border: 3px solid #fff;
+            border-top: none;
+            border-radius: 0 0 24px 24px;
+            padding: 14px 20px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 30px;
+            color: #fff;
+            font-weight: 900;
+            letter-spacing: 4px;
+            box-shadow: 0 15px 40px rgba(255, 0, 85, 0.6);
+            text-transform: uppercase;
+        }
+
+        .tv-score-ticker {
+            width: 100%;
+            height: 190px;
+            background: linear-gradient(180deg, #090f1c 0%, #02060d 100%); 
+            border-top: 5px solid #00f2fe;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 50px;
+            box-sizing: border-box;
+        }
+
+        .ticker-section {
+            display: flex;
+            align-items: center;
+            height: 100%;
+            width: 32%;
+        }
+
+        .ticker-section.center-sec {
+            width: 34%;
+            border-left: 4px solid rgba(255, 255, 255, 0.2);
+            border-right: 4px solid rgba(255, 255, 255, 0.2);
+            padding: 0 45px;
+        }
+
+        .avatar-container {
+            width: 140px;
+            height: 140px;
+            margin-right: 25px;
+            border-radius: 50%;
+            border: 4px solid #00f2fe;
+            background: #111827;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(0, 242, 254, 0.5);
+            flex-shrink: 0;
+        }
+
+        .bowler-sec .avatar-container {
+            border-color: #ff5500;
+            box-shadow: 0 0 20px rgba(255, 85, 0, 0.5);
+        }
+
+        .ticker-data-box {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .ticker-player-name {
+            font-size: 45px;
+            font-weight: 900;
+            color: #ffffff;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ticker-player-name span {
+            font-family: 'Orbitron', sans-serif;
+            color: #facc15;
+            font-size: 55px;
+        }
+
+        .ticker-stats-row {
+            display: flex;
+            gap: 35px;
+            font-size: 30px;
+            color: #f1f5f9;
+            margin-top: 10px;
+            font-weight: 700;
+        }
+
+        .ticker-stats-row span {
+            color: #00f2fe;
+            font-weight: 900;
+        }
+
+        .bowler-sec .ticker-stats-row span {
+            color: #ff5500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-broadcast-cluster">
+        <div class="main-score-header">
+            <div class="team-panel chasing-team">
+                <div class="flag-frame" id="t1_flag"></div>
+                <div class="score-info-block">
+                    <span class="team-title" id="t1_name">TEAM 1</span>
+                    <div class="mega-score-digits"><span id="t1_score">0-0</span> <span id="t1_overs">(0.0)</span></div>
+                </div>
+            </div>
+
+            <div class="dynamic-alert-center" id="alert_box">
+                <div class="alert-main-title" id="alert_text">LIVE</div>
+            </div>
+
+            <div class="team-panel">
+                <div class="score-info-block" style="margin-left:0; margin-right:30px; text-align:right;">
+                    <span class="team-title" id="t2_name">TEAM 2</span>
+                    <div class="mega-score-digits" style="color: #00f2fe;" id="t2_score">0-0</div>
+                </div>
+                <div class="flag-frame" id="t2_flag"></div>
+            </div>
+        </div>
+
+        <div class="live-stats-strip">
+            <div class="stats-left-group">
+                <div>CRR: <span class="stat-highlight" id="crr">0.00</span></div>
+                <div>P'SHIP: <span class="stat-highlight yellow" id="pship">0 (0)</span></div>
+                <div>RRR: <span class="stat-highlight" id="rrr">0.00</span></div>
+            </div>
+            <div style="letter-spacing: 1px; font-weight: 900;" id="target_status">
+                MATCH IN PROGRESS
+            </div>
+        </div>
+
+        <div class="over-balls-tracker" id="this_over_box">
+            <span style="color: #facc15;">THIS OVER:</span>
+        </div>
+
+        <div class="meta-info-row">
+            <div class="meta-card last-wk" id="last_wicket">Last Wicket: None</div>
+            <div class="meta-card next-bt" id="next_batsman">Next Batsman: TBD</div>
+        </div>
+    </div>
+
+    <div class="main-middle-container">
+        <div class="facecam-wrapper">
+            <div class="facecam-box"></div>
+            <div class="live-ticker-text" id="streamer_text">Junaid Khan Is Live</div>
+        </div>
+    </div>
+
+    <div class="tv-score-ticker">
+        <!-- Batter 1 -->
+        <div class="ticker-section">
+            <div class="avatar-container">
+                <svg width="100%" height="100%" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#ea580c"/></svg>
+            </div>
+            <div class="ticker-data-box">
+                <div class="ticker-player-name"><span id="b1_name">BATTER 1</span><span id="b1_runs">0*</span></div>
+                <div class="ticker-stats-row">
+                    <div>B: <span id="b1_balls">0</span></div>
+                    <div>4s: <span id="b1_fours">0</span></div>
+                    <div>6s: <span id="b1_sixes">0</span></div>
+                    <div>SR: <span id="b1_sr">0.0</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Batter 2 -->
+        <div class="ticker-section center-sec">
+            <div class="avatar-container">
+                <svg width="100%" height="100%" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#ea580c"/></svg>
+            </div>
+            <div class="ticker-data-box">
+                <div class="ticker-player-name"><span id="b2_name">BATTER 2</span><span id="b2_runs">0*</span></div>
+                <div class="ticker-stats-row">
+                    <div>B: <span id="b2_balls">0</span></div>
+                    <div>4s: <span id="b2_fours">0</span></div>
+                    <div>6s: <span id="b2_sixes">0</span></div>
+                    <div>SR: <span id="b2_sr">0.0</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bowler -->
+        <div class="ticker-section bowler-sec">
+            <div class="avatar-container">
+                <svg width="100%" height="100%" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#1d4ed8"/></svg>
+            </div>
+            <div class="ticker-data-box">
+                <div class="ticker-player-name" style="color: #ffedd5;"><span id="bowl_name">BOWLER</span><span style="color: #ff5500;" id="bowl_figs">0-0</span></div>
+                <div class="ticker-stats-row">
+                    <div>Overs: <span id="bowl_overs">0.0</span></div>
+                    <div>Econ: <span id="bowl_econ">0.00</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GOOGLE SHEET LIVE INTERFACE ENGINE -->
+    <script>
+        const sheetId = '1OONIM1RKB5y76PhQpHIh8h5G1Ue0gZNJXCamnJsX2wo'; 
+        const sheetUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json`;
+
+        async function fetchScoreFromSheets() {
+            try {
+                let response = await fetch(sheetUrl);
+                let text = await response.text();
+                
+                let jsonText = text.substring(text.indexOf("{"), text.lastIndexOf("}") + 1);
+                let data = JSON.parse(jsonText);
+                let rows = data.table.rows;
+                
+                let d = {};
+                rows.forEach(row => {
+                    if (row.c[0] && row.c[1]) {
+                        d[row.c[0].v] = row.c[1].v;
+                    }
+                });
+                
+                // Teams Info
+                document.getElementById('t1_name').innerText = d.t1_name || "TEAM 1";
+                document.getElementById('t1_score').innerText = d.t1_score || "0-0";
+                document.getElementById('t1_overs').innerText = '(' + (d.t1_overs || "0.0") + ')';
+                document.getElementById('t2_name').innerText = d.t2_name || "TEAM 2";
+                document.getElementById('t2_score').innerText = d.t2_score || "0-0";
+                
+                // Flags Code Mapping
+                if(d.t1_flag_code) document.getElementById('t1_flag').style.backgroundImage = `url('https://flagcdn.com/w256/${d.t1_flag_code.toString().toLowerCase()}.png')`;
+                if(d.t2_flag_code) document.getElementById('t2_flag').style.backgroundImage = `url('https://flagcdn.com/w256/${d.t2_flag_code.toString().toLowerCase()}.png')`;
+
+                // Alerts & Strips
+                document.getElementById('alert_text').innerText = d.alert_text || "LIVE";
+                document.getElementById('crr').innerText = d.crr || "0.00";
+                document.getElementById('pship').innerText = d.pship || "0 (0)";
+                document.getElementById('rrr').innerText = d.rrr || "0.00";
+                document.getElementById('target_status').innerHTML = d.target_status || "";
+                document.getElementById('last_wicket').innerText = "Last Wicket: " + (d.last_wicket || "None");
+                document.getElementById('next_batsman').innerText = "Next Batsman: " + (d.next_batsman || "TBD");
+
+                // Batters Info
+                document.getElementById('b1_name').innerText = d.b1_name || "BATTER 1";
+                document.getElementById('b1_runs').innerText = d.b1_runs || "0";
+                document.getElementById('b1_balls').innerText = d.b1_balls || "0";
+                document.getElementById('b1_fours').innerText = d.b1_fours || "0";
+                document.getElementById('b1_sixes').innerText = d.b1_sixes || "0";
+                document.getElementById('b1_sr').innerText = d.b1_sr || "0.0";
+
+                document.getElementById('b2_name').innerText = d.b2_name || "BATTER 2";
+                document.getElementById('b2_runs').innerText = d.b2_runs || "0";
+                document.getElementById('b2_balls').innerText = d.b2_balls || "0";
+                document.getElementById('b2_fours').innerText = d.b2_fours || "0";
+                document.getElementById('b2_sixes').innerText = d.b2_sixes || "0";
+                document.getElementById('b2_sr').innerText = d.b2_sr || "0.0";
+
+                // Bowler Info
+                document.getElementById('bowl_name').innerText = d.bowl_name || "BOWLER";
+                document.getElementById('bowl_figs').innerText = (d.bowl_wickets || "0") + '-' + (d.bowl_runs || "0");
+                document.getElementById('bowl_overs').innerText = d.bowl_overs || "0.0";
+                document.getElementById('bowl_econ').innerText = d.bowl_econ || "0.00";
+
+            } catch (error) {
+                console.log("Google Sheet read error, retrying...", error);
+            }
+        }
+        
+        // Har 3 second baad background mein data fetch hoga
+        setInterval(fetchScoreFromSheets, 3000);
+        window.onload = fetchScoreFromSheets;
+    </script>
+</body>
+</html>
